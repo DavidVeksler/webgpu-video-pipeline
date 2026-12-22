@@ -25,7 +25,7 @@
   },
   "scripts": {
     "test": "node --test --test-concurrency=2 test/unit.test.mjs test/render.test.mjs",
-    "test:unit": "node --test test/unit.test.mjs"
+    "test:unit": "node --test --test-timeout=60000 test/unit.test.mjs"
   },
   "dependencies": {
     "playwright": "^1.56.0"

@@ -102,14 +102,14 @@ export class SceneFile {
     appendFileSync(this.list, `${JSON.stringify(entry)}\n`);
     this.segments.set(open.index, entry);
   }
-  /** Ends a run: joins the scene when every frame is there; the open segment of a stopped run is dropped and made again next time. */
+  /** Ends a run (SIGKILL: on a softer signal ffmpeg waits for the end of its input): joins the scene when every frame is there; the open segment of a stopped run is dropped and made again next time. */
   async end() {
     await this.turn;
     for (const { reject } of this.early.values()) reject(new Error('the scene ended before the frames in front of this one came'));
     this.early.clear();
     const open = this.open;
     this.open = null;
-    if (open) { open.child.kill(); await open.closed; rmSync(open.part, { force: true }); }
+    if (open) { open.child.kill('SIGKILL'); await open.closed; rmSync(open.part, { force: true }); }
     if (this.error) throw this.error;
     if (this.whole || this.complete() !== this.meta.frames) return this.complete();
     const names = join(this.dir, 'segments.txt'), part = `${this.final}.part`, count = this.segments.size;
