@@ -2,3 +2,4 @@ node_modules/
 gpu-video-out/
 .tmp/
 *.log
+!bin/
