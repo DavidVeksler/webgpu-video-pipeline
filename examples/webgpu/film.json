@@ -1,0 +1,12 @@
+{
+  "name": "webgpu-example",
+  "serve": { "dir": "." },
+  "width": 640, "height": 360, "fps": 30, "dissolveSeconds": 1,
+  "requireHooks": true, "reusePage": true, "seekable": true,
+  "shots": [
+    { "id": "S01-low", "seconds": 4, "data": { "hue": 0, "note": 220 } },
+    { "id": "S02-high", "seconds": 4, "data": { "hue": 2, "note": 330 } }
+  ],
+  "sound": { "lufs": -18 },
+  "endCard": { "text": ["RENDERED WITH", "webgpu-video-pipeline"], "seconds": 3 }
+}

@@ -1,0 +1,28 @@
+<!doctype html>
+<title>three.js example: WebGPURenderer and WebGLRenderer</title>
+<style>html, body { margin: 0; height: 100%; background: #000 }</style>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.webgpu.js", "three/webgpu": "/node_modules/three/build/three.webgpu.js" } }</script>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { cameraPath } from '/page/camera-path.js';
+// ?renderer=webgl uses three's WebGL2 backend; the default is WebGPU.
+const renderer = new THREE.WebGPURenderer({ antialias: true, forceWebGL: new URLSearchParams(location.search).get('renderer') === 'webgl' });
+await renderer.init();
+renderer.setPixelRatio(devicePixelRatio); renderer.setSize(innerWidth, innerHeight); renderer.toneMapping = THREE.ACESFilmicToneMapping;
+document.body.append(renderer.domElement);
+const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 100), sun = new THREE.DirectionalLight(0xfff0dd, 4), cubes = new THREE.Group();
+scene.background = new THREE.Color(0x182430); sun.position.set(3, 5, 4); scene.add(sun, new THREE.HemisphereLight(0x99bbff, 0x443322, 1.5), cubes);
+for (let i = 0; i < 60; i++) {
+  const cube = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(Math.random(), 0.6, 0.5), roughness: 0.4 }));
+  cube.position.set(...[8, 4, 8].map(size => (Math.random() - 0.5) * size)); cubes.add(cube);
+}
+let path = cameraPath([{ position: [0, 1, 10], target: [0, 0, 0] }, { position: [6, 2, 6], target: [0, 0, 0] }, { position: [9, 1, 0], target: [0, 0, 0] }]), seconds = 6;
+function draw(t) {
+  const { position, target } = path.at(t / seconds);
+  camera.position.set(...position); camera.lookAt(...target);
+  cubes.children.forEach((cube, i) => cube.rotation.set(t * 0.4 + i, t * 0.3, 0));
+  renderer.render(scene, camera);
+}
+if (window.gpuVideo) window.gpuVideoHooks = { load(shot) { seconds = shot.fileSeconds; if (shot.data?.camera) path = cameraPath(shot.data.camera); }, frame: draw };
+else renderer.setAnimationLoop(now => draw(now / 1000 % seconds));
+</script>

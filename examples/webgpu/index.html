@@ -1,0 +1,46 @@
+<!doctype html>
+<title>WebGPU example: shots, sound and one page for all of them</title>
+<style>html, body { margin: 0; height: 100%; background: #000 } canvas { width: 100vw; height: 100vh; display: block }</style>
+<canvas></canvas>
+<script type="module">
+const canvas = document.querySelector('canvas');
+canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio;
+const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' }), device = await adapter.requestDevice();
+const context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
+context.configure({ device, format });
+const module = device.createShaderModule({ code: `
+struct View { size: vec2f, time: f32, hue: f32, number: u32 };
+@group(0) @binding(0) var<uniform> view: View;
+@vertex fn vertex(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f { return vec4f(vec2f(f32(i & 1), f32(i >> 1)) * 4.0 - 1.0, 0, 1); }
+@fragment fn fragment(@builtin(position) at: vec4f) -> @location(0) vec4f {
+  let p = at.xy / view.size;
+  if (p.y < 0.1) { return vec4f(vec3f(f32((view.number >> u32(p.x * 16.0)) & 1u)), 1); }
+  if (p.x > 0.8 && p.y > 0.8) { return vec4f(1, 0, 0, 1); }
+  return vec4f(0.5 + 0.4 * cos(view.time + p.xyx * 4.0 + vec3f(0, 2, 4) + view.hue), 1);
+}` });
+const pipeline = await device.createRenderPipelineAsync({ layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format }] }, primitive: { topology: 'triangle-list' } });
+const uniforms = device.createBuffer({ size: 32, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+const group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: uniforms } }] });
+let hue = 0;
+function draw(time) {
+  const data = new ArrayBuffer(32);
+  new Float32Array(data).set([canvas.width, canvas.height, time, hue]); new Uint32Array(data)[4] = Math.round(time * 30);
+  device.queue.writeBuffer(uniforms, 0, data);
+  const encoder = device.createCommandEncoder(), pass = encoder.beginRenderPass({ colorAttachments: [{ view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
+  pass.setPipeline(pipeline); pass.setBindGroup(0, group); pass.draw(3); pass.end();
+  device.queue.submit([encoder.finish()]);
+}
+if (window.gpuVideo) {
+  // Rendering to video: the pipeline says which shot and which moment.
+  window.gpuVideoHooks = {
+    load(shot) { hue = shot.data.hue; },
+    frame(t) { draw(t); },
+    async audio(shot, seconds) {
+      const sound = new OfflineAudioContext(2, Math.round(seconds * 48000), 48000), tone = sound.createOscillator(), level = sound.createGain();
+      tone.frequency.value = shot.data.note; level.gain.value = 0.2;
+      tone.connect(level).connect(sound.destination); tone.start();
+      return sound.startRendering();
+    }
+  };
+} else requestAnimationFrame(function frame(now) { draw(now / 1000); requestAnimationFrame(frame); });
+</script>

@@ -1,0 +1,9 @@
+{
+  "name": "webgl-example",
+  "serve": { "dir": "." },
+  "width": 640, "height": 360, "fps": 30, "dissolveSeconds": 1,
+  "shots": [
+    { "id": "S01-first", "seconds": 4, "silent": true },
+    { "id": "S02-second", "seconds": 4, "seed": 2, "silent": true }
+  ]
+}

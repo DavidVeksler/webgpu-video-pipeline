@@ -1,0 +1,11 @@
+{
+  "name": "three-example",
+  "serve": { "dir": "../.." },
+  "width": 1280, "height": 720, "fps": 30, "dissolveSeconds": 1, "supersample": 2,
+  "requireHooks": true, "seekable": true,
+  "shots": [
+    { "id": "S01-webgpu", "path": "examples/three/", "seconds": 4, "silent": true, "data": {} },
+    { "id": "S02-webgl", "path": "examples/three/", "query": { "renderer": "webgl" }, "seconds": 4, "silent": true,
+      "data": { "camera": [{ "position": [9, 1, 0], "target": [0, 0, 0] }, { "position": [3, 0.5, 1], "target": [-3, 0, -1] }] } }
+  ]
+}
