@@ -16,6 +16,8 @@
     "src",
     "page",
     "docs",
+    "examples",
+    "!examples/**/gpu-video-out",
     "AGENTS.md"
   ],
   "engines": {
